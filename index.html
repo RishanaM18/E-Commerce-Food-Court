@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlavourHub — Where Every Craving Finds Its Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --ink: #0D0B08;
+  --gold: #C8922A;
+  --gold2: #F0B84A;
+  --ember: #D94F2A;
+  --cream: #F7F0E6;
+  --parchment: #EDE4D3;
+  --sage: #3B6B45;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--ink);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+#cursor {
+  width: 12px; height: 12px; background: var(--gold);
+  border-radius: 50%; position: fixed; z-index: 9999;
+  pointer-events: none; mix-blend-mode: difference;
+  transition: transform 0.15s;
+}
+#cursor-ring {
+  width: 40px; height: 40px;
+  border: 1.5px solid rgba(200,146,42,0.5);
+  border-radius: 50%; position: fixed; z-index: 9998;
+  pointer-events: none; transition: all 0.08s;
+}
+
+/* CANVAS */
+#bg-canvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+/* NAV */
+nav {
+  position: fixed; top:0; width:100%; z-index:500;
+  padding: 1.4rem 6%;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: all 0.5s;
+}
+nav.scrolled {
+  background: rgba(13,11,8,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(200,146,42,0.15);
+  padding: 0.9rem 6%;
+}
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.9rem; font-weight: 700; letter-spacing: 0.04em; color: var(--cream);
+}
+.logo span { color: var(--gold); font-style: italic; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  text-decoration: none; color: rgba(247,240,230,0.65);
+  font-size: 0.85rem; font-weight: 400; letter-spacing: 0.06em;
+  text-transform: uppercase; position: relative; transition: color 0.3s;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-4px; left:0;
+  width:0; height:1px; background:var(--gold); transition:width 0.4s;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-links a:hover::after { width: 100%; }
+.nav-order {
+  padding: 0.6rem 1.6rem; border: 1px solid var(--gold);
+  background: transparent; color: var(--gold);
+  font-family: 'Outfit',sans-serif; font-size: 0.82rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: none; transition: all 0.4s;
+  clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.nav-order:hover { background: var(--gold); color: var(--ink); box-shadow: 0 0 30px rgba(200,146,42,0.4); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; position: relative; z-index: 10;
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 8rem 6% 5rem;
+  overflow: hidden;
+}
+.hero-bg-orbs { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.orb {
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:0.25;
+  animation: drift 20s ease-in-out infinite;
+}
+.orb1 { width:600px;height:600px;background:radial-gradient(circle,#C8922A,transparent);top:-100px;right:-100px;animation-delay:0s; }
+.orb2 { width:400px;height:400px;background:radial-gradient(circle,#D94F2A,transparent);bottom:50px;left:-50px;animation-delay:-7s; }
+.orb3 { width:300px;height:300px;background:radial-gradient(circle,#3B6B45,transparent);top:40%;right:20%;animation-delay:-14s; }
+@keyframes drift {
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(30px,-20px) scale(1.05);}
+  66%{transform:translate(-20px,30px) scale(0.95);}
+}
+
+.food-float {
+  position:absolute; font-size:2.5rem; opacity:0;
+  animation:floatUp 12s ease-in-out infinite;
+  pointer-events:none; filter:drop-shadow(0 0 20px rgba(200,146,42,0.3));
+}
+@keyframes floatUp {
+  0%{opacity:0;transform:translateY(0) rotate(0deg);}
+  10%{opacity:0.5;}
+  90%{opacity:0.2;}
+  100%{opacity:0;transform:translateY(-110vh) rotate(360deg);}
+}
+
+.hero-eyebrow {
+  display:flex;align-items:center;gap:12px;margin-bottom:1.8rem;
+  opacity:0;animation:fadeUp 1s 0.3s forwards;
+}
+.eyebrow-line { width:40px;height:1px;background:var(--gold); }
+.eyebrow-text { font-size:0.75rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);font-weight:500; }
+.live-dot { width:7px;height:7px;background:var(--ember);border-radius:50%;margin-left:4px;animation:blink 1.5s infinite;box-shadow:0 0 8px var(--ember); }
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+
+.hero h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.5rem,7vw,7rem);
+  font-weight:300;line-height:1.0;letter-spacing:-0.02em;max-width:800px;
+  opacity:0;animation:fadeUp 1.2s 0.5s forwards;
+}
+.hero h1 .accent { color:var(--gold);font-style:italic;font-weight:600; }
+.hero h1 .stroke-text { -webkit-text-stroke:1px rgba(247,240,230,0.4);color:transparent; }
+
+.hero-sub {
+  margin-top:1.8rem;max-width:480px;
+  color:rgba(247,240,230,0.55);font-size:1rem;line-height:1.75;
+  opacity:0;animation:fadeUp 1s 0.8s forwards;
+}
+
+.hero-actions {
+  display:flex;gap:1.2rem;margin-top:2.8rem;align-items:center;
+  opacity:0;animation:fadeUp 1s 1.1s forwards;
+}
+.btn-gold {
+  padding:1rem 2.5rem;background:var(--gold);
+  color:var(--ink);font-family:'Outfit',sans-serif;
+  font-size:0.9rem;font-weight:600;letter-spacing:0.08em;
+  text-transform:uppercase;border:none;cursor:none;
+  position:relative;overflow:hidden;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+  transition:all 0.4s;text-decoration:none;display:inline-block;
+}
+.btn-gold::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+  transform:translateX(-100%);transition:transform 0.6s;
+}
+.btn-gold:hover{box-shadow:0 0 40px rgba(200,146,42,0.5);transform:translateY(-2px);}
+.btn-gold:hover::before{transform:translateX(100%);}
+.btn-outline {
+  padding:1rem 2rem;border:1px solid rgba(247,240,230,0.25);
+  color:var(--cream);background:transparent;
+  font-family:'Outfit',sans-serif;font-size:0.9rem;letter-spacing:0.08em;
+  text-transform:uppercase;cursor:none;transition:all 0.4s;
+  text-decoration:none;display:inline-block;
+}
+.btn-outline:hover{border-color:var(--cream);background:rgba(247,240,230,0.06);}
+
+.hero-stats {
+  display:flex;gap:3rem;margin-top:4rem;
+  padding-top:2.5rem;border-top:1px solid rgba(247,240,230,0.1);
+  opacity:0;animation:fadeUp 1s 1.4s forwards;
+}
+.stat-num {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.8rem;font-weight:600;color:var(--gold);line-height:1;display:block;
+}
+.stat-lbl{font-size:0.78rem;color:rgba(247,240,230,0.45);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px;}
+
+.scroll-hint {
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeIn 1s 2s forwards;
+}
+.scroll-hint span{font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(247,240,230,0.35);}
+.scroll-arrow{width:1px;height:50px;background:linear-gradient(to bottom,rgba(200,146,42,0.8),transparent);animation:spulse 2s ease-in-out infinite;}
+@keyframes spulse{0%,100%{transform:scaleY(1);opacity:1;}50%{transform:scaleY(0.6);opacity:0.4;}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* MARQUEE */
+.marquee-strip {
+  position:relative;z-index:10;background:var(--gold);
+  padding:0.9rem 0;overflow:hidden;
+}
+.marquee-track {
+  display:flex;gap:3rem;width:max-content;
+  animation:marquee 25s linear infinite;
+}
+.marquee-strip:hover .marquee-track{animation-play-state:paused;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.marquee-item {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:600;color:var(--ink);
+  white-space:nowrap;display:flex;align-items:center;gap:1.5rem;
+}
+.mdot{width:6px;height:6px;background:var(--ink);border-radius:50%;opacity:0.4;}
+
+/* SECTION COMMON */
+.s-eyebrow {
+  font-size:0.72rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--gold);display:flex;align-items:center;gap:10px;margin-bottom:1rem;
+}
+.s-eyebrow::before{content:'';width:30px;height:1px;background:var(--gold);}
+.s-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,4vw,4rem);font-weight:300;line-height:1.1;letter-spacing:-0.01em;
+}
+.s-title em{color:var(--gold);font-style:italic;}
+
+/* CUISINES */
+.section-cuisines{position:relative;z-index:10;padding:8rem 6%;}
+.cuisines-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-top:3rem;
+}
+.cuisine-card{
+  position:relative;overflow:hidden;border-radius:4px;aspect-ratio:2/3;
+  cursor:none;transition:transform 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+.cuisine-card:hover{transform:scale(1.05) translateY(-10px);z-index:2;}
+.cuisine-card::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to top,rgba(13,11,8,0.92) 0%,rgba(13,11,8,0.1) 60%,transparent 100%);
+  transition:opacity 0.4s;
+}
+.cuisine-card:hover::before{opacity:0.7;}
+.c-bg{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:5rem;transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.cuisine-card:hover .c-bg{transform:scale(1.15);}
+.c-info{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:1.5rem 1.2rem;}
+.c-tag{
+  display:inline-block;background:var(--gold);color:var(--ink);
+  font-size:0.65rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 10px;border-radius:2px;margin-bottom:8px;
+  transform:translateY(10px);opacity:0;transition:all 0.4s 0.1s;
+}
+.cuisine-card:hover .c-tag{transform:translateY(0);opacity:1;}
+.c-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:white;}
+.c-count{font-size:0.75rem;color:rgba(255,255,255,0.5);margin-top:2px;}
+.bg-indian{background:linear-gradient(160deg,#1A0800,#7A2510,#C8521A,#E8A030);}
+.bg-italian{background:linear-gradient(160deg,#081408,#1A4A1A,#3A7A3A,#7FBF7F);}
+.bg-chinese{background:linear-gradient(160deg,#1A0000,#7A0A0A,#C42020,#FF6040);}
+.bg-arabic{background:linear-gradient(160deg,#0A0A18,#1A2A5A,#2A4A9A,#C8A040);}
+.bg-mexican{background:linear-gradient(160deg,#180800,#6A2008,#C04010,#E87020);}
+.bg-japanese{background:linear-gradient(160deg,#0A0014,#2A0840,#6A1880,#E04060);}
+
+/* MENU */
+.section-menu{
+  position:relative;z-index:10;padding:8rem 6%;
+  background:linear-gradient(180deg,var(--ink) 0%,#120E09 100%);
+}
+.section-menu::before{
+  content:'';position:absolute;top:0;left:6%;right:6%;
+  height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:bsweep 3s ease-in-out infinite;
+}
+@keyframes bsweep{0%,100%{opacity:0.3;}50%{opacity:1;}}
+.filter-bar{display:flex;gap:0.6rem;margin-bottom:3rem;flex-wrap:wrap;}
+.f-btn{
+  padding:8px 20px;background:transparent;
+  border:1px solid rgba(247,240,230,0.15);
+  color:rgba(247,240,230,0.5);font-family:'Outfit',sans-serif;
+  font-size:0.8rem;letter-spacing:0.08em;cursor:none;
+  transition:all 0.3s;border-radius:2px;
+}
+.f-btn.active,.f-btn:hover{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:600;}
+.menu-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.5rem;
+}
+.dish-card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(247,240,230,0.08);
+  border-radius:4px;overflow:hidden;
+  transition:all 0.5s cubic-bezier(0.4,0,0.2,1);
+  position:relative;
+}
+.dish-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(200,146,42,0.05),transparent);
+  opacity:0;transition:opacity 0.4s;
+}
+.dish-card:hover{
+  transform:translateY(-10px);
+  border-color:rgba(200,146,42,0.3);
+  box-shadow:0 30px 60px rgba(0,0,0,0.4),0 0 0 1px rgba(200,146,42,0.1);
+}
+.dish-card:hover::after{opacity:1;}
+.dish-img{
+  height:190px;display:flex;align-items:center;justify-content:center;
+  font-size:4rem;position:relative;overflow:hidden;transition:transform 0.6s;
+}
+.dish-card:hover .dish-img{transform:scale(1.06);}
+.d-badge{
+  position:absolute;top:12px;left:12px;
+  font-size:0.68rem;font-weight:600;letter-spacing:0.08em;
+  text-transform:uppercase;padding:4px 12px;border-radius:2px;
+}
+.bg-gold{background:var(--gold);color:var(--ink);}
+.bg-ember{background:var(--ember);color:white;}
+.bg-sage{background:var(--sage);color:white;}
+.dish-body{padding:1.4rem;}
+.dish-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;margin-bottom:4px;}
+.dish-origin{font-size:0.78rem;color:rgba(247,240,230,0.4);margin-bottom:1rem;}
+.dish-foot{display:flex;justify-content:space-between;align-items:center;}
+.dish-price{font-size:1.2rem;font-weight:600;color:var(--gold);font-family:'Cormorant Garamond',serif;}
+.add-dish{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(200,146,42,0.15);border:1px solid rgba(200,146,42,0.3);
+  color:var(--gold);font-size:1.2rem;cursor:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s;
+}
+.add-dish:hover{background:var(--gold);color:var(--ink);box-shadow:0 0 20px rgba(200,146,42,0.4);}
+
+/* WHY US */
+.section-why{position:relative;z-index:10;padding:8rem 6%;overflow:hidden;}
+.section-why::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 50%,rgba(200,146,42,0.05) 0%,transparent 70%);
+  pointer-events:none;
+}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:4rem;}
+.why-visual{position:relative;height:500px;}
+.wcr{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:200px;height:200px;border:1px solid rgba(200,146,42,0.3);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:4rem;
+  animation:sspin 20s linear infinite;
+}
+.wr2{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:320px;height:320px;border:1px dashed rgba(200,146,42,0.15);border-radius:50%;
+  animation:sspin 40s linear infinite reverse;
+}
+.wr3{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:450px;height:450px;border:1px solid rgba(200,146,42,0.06);border-radius:50%;
+  animation:sspin 60s linear infinite;
+}
+@keyframes sspin{
+  from{transform:translate(-50%,-50%) rotate(0deg);}
+  to{transform:translate(-50%,-50%) rotate(360deg);}
+}
+.orbit-wrap{position:absolute;top:50%;left:50%;transform-origin:0 0;}
+.orbit-item{
+  position:absolute;width:56px;height:56px;border-radius:50%;
+  background:rgba(13,11,8,0.9);border:1px solid rgba(200,146,42,0.4);
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+  box-shadow:0 0 20px rgba(200,146,42,0.15);transform:translate(-50%,-50%);
+}
+.why-features{display:flex;flex-direction:column;gap:2rem;}
+.why-feat{
+  display:flex;gap:1.5rem;align-items:flex-start;
+  padding:1.5rem;border:1px solid rgba(247,240,230,0.06);
+  border-radius:4px;transition:all 0.4s;position:relative;overflow:hidden;
+}
+.why-feat::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:2px;background:var(--gold);transform:scaleY(0);
+  transition:transform 0.4s;transform-origin:bottom;
+}
+.why-feat:hover{border-color:rgba(200,146,42,0.2);background:rgba(200,146,42,0.03);}
+.why-feat:hover::before{transform:scaleY(1);}
+.feat-icon{
+  width:50px;height:50px;border-radius:50%;background:rgba(200,146,42,0.1);
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;
+  transition:transform 0.3s;
+}
+.why-feat:hover .feat-icon{transform:scale(1.15) rotate(5deg);}
+.feat-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;margin-bottom:6px;}
+.feat-desc{font-size:0.88rem;color:rgba(247,240,230,0.5);line-height:1.65;}
+
+/* REVIEWS */
+.section-reviews{
+  position:relative;z-index:10;padding:8rem 6%;
+  background:linear-gradient(180deg,#120E09 0%,var(--ink) 100%);
+}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:4rem;}
+.review-card{
+  padding:2rem;border:1px solid rgba(247,240,230,0.07);
+  border-radius:4px;position:relative;overflow:hidden;
+  transition:all 0.5s cubic-bezier(0.4,0,0.2,1);background:rgba(255,255,255,0.02);
+}
+.review-card::before{
+  content:'"';position:absolute;top:-10px;right:20px;
+  font-family:'Cormorant Garamond',serif;font-size:8rem;
+  color:rgba(200,146,42,0.07);line-height:1;pointer-events:none;
+}
+.review-card:hover{transform:translateY(-8px);border-color:rgba(200,146,42,0.2);box-shadow:0 20px 50px rgba(0,0,0,0.3);}
+.rev-stars{color:var(--gold);font-size:0.85rem;margin-bottom:1rem;letter-spacing:2px;}
+.rev-text{font-size:0.92rem;line-height:1.7;color:rgba(247,240,230,0.7);font-style:italic;margin-bottom:1.5rem;}
+.rev-author{display:flex;gap:12px;align-items:center;}
+.rev-avatar{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;
+  border:1px solid rgba(200,146,42,0.3);
+}
+.av1{background:rgba(217,79,42,0.2);color:var(--ember);}
+.av2{background:rgba(200,146,42,0.2);color:var(--gold);}
+.av3{background:rgba(59,107,69,0.2);color:#7FBF7F;}
+.rev-name{font-weight:500;font-size:0.9rem;}
+.rev-role{font-size:0.75rem;color:rgba(247,240,230,0.4);}
+
+/* CTA */
+.section-cta{position:relative;z-index:10;padding:8rem 6%;overflow:hidden;text-align:center;}
+.cta-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(200,146,42,0.12) 0%,rgba(217,79,42,0.05) 40%,transparent 70%);
+  animation:ctap 4s ease-in-out infinite;
+}
+@keyframes ctap{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.1);opacity:0.7;}}
+.cta-label{
+  font-size:0.72rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:12px;
+}
+.cta-label::before,.cta-label::after{content:'';width:40px;height:1px;background:var(--gold);}
+.cta h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,5vw,5rem);font-weight:300;line-height:1.1;margin-bottom:1.5rem;
+}
+.cta h2 em{color:var(--gold);font-style:italic;}
+.cta p{color:rgba(247,240,230,0.5);max-width:500px;margin:0 auto 3rem;line-height:1.7;}
+.cta-btns{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:10;padding:5rem 6% 2.5rem;
+  border-top:1px solid rgba(200,146,42,0.15);background:rgba(0,0,0,0.4);
+}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:3rem;margin-bottom:4rem;}
+.f-brand p{font-size:0.88rem;color:rgba(247,240,230,0.4);line-height:1.7;margin-top:1rem;}
+.f-col h4{font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;}
+.f-col ul{list-style:none;display:flex;flex-direction:column;gap:0.7rem;}
+.f-col ul a{
+  text-decoration:none;color:rgba(247,240,230,0.4);font-size:0.88rem;
+  transition:all 0.3s;display:inline-flex;align-items:center;gap:6px;
+}
+.f-col ul a::before{content:'→';opacity:0;transform:translateX(-5px);transition:all 0.3s;font-size:0.7rem;color:var(--gold);}
+.f-col ul a:hover{color:var(--cream);padding-left:4px;}
+.f-col ul a:hover::before{opacity:1;transform:translateX(0);}
+.footer-bottom{
+  border-top:1px solid rgba(247,240,230,0.07);padding-top:2rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.footer-bottom p{font-size:0.8rem;color:rgba(247,240,230,0.3);}
+.socials{display:flex;gap:0.8rem;}
+.soc{
+  width:38px;height:38px;border:1px solid rgba(200,146,42,0.2);
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;color:rgba(247,240,230,0.4);font-size:0.75rem;font-weight:600;
+  transition:all 0.4s;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+}
+.soc:hover{background:var(--gold);color:var(--ink);border-color:var(--gold);transform:translateY(-3px);}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(50px);transition:all 0.9s cubic-bezier(0.4,0,0.2,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-60px);transition:all 0.9s cubic-bezier(0.4,0,0.2,1);}
+.reveal-l.in{opacity:1;transform:translateX(0);}
+.reveal-r{opacity:0;transform:translateX(60px);transition:all 0.9s cubic-bezier(0.4,0,0.2,1);}
+.reveal-r.in{opacity:1;transform:translateX(0);}
+.d1{transition-delay:0.1s;}.d2{transition-delay:0.2s;}.d3{transition-delay:0.3s;}
+.d4{transition-delay:0.4s;}.d5{transition-delay:0.5s;}
+
+@media(max-width:900px){
+  .cuisines-grid{grid-template-columns:repeat(3,1fr);}
+  .reviews-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .why-grid{grid-template-columns:1fr;}
+  .why-visual{display:none;}
+  .nav-links{display:none;}
+}
+@media(max-width:600px){
+  .cuisines-grid{grid-template-columns:repeat(2,1fr);}
+  .hero-stats{flex-wrap:wrap;gap:1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="logo">Flavour<span>Hub</span></div>
+  <ul class="nav-links">
+    <li><a href="#cuisines">Cuisines</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-order">Order Now →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="food-float" style="left:8%;animation-delay:0s;animation-duration:14s">🍛</div>
+  <div class="food-float" style="left:20%;animation-delay:2s;animation-duration:18s">🍕</div>
+  <div class="food-float" style="left:35%;animation-delay:5s;animation-duration:12s">🥟</div>
+  <div class="food-float" style="left:55%;animation-delay:1s;animation-duration:16s">🍣</div>
+  <div class="food-float" style="left:70%;animation-delay:7s;animation-duration:20s">🌮</div>
+  <div class="food-float" style="left:83%;animation-delay:3s;animation-duration:15s">🥙</div>
+  <div class="food-float" style="left:93%;animation-delay:9s;animation-duration:13s">🍜</div>
+
+  <div class="hero-eyebrow">
+    <div class="eyebrow-line"></div>
+    <span class="eyebrow-text">Now Open in Coimbatore</span>
+    <div class="live-dot"></div>
+  </div>
+  <h1>Where Every<br><span class="accent">Craving</span> Finds<br>Its <span class="stroke-text">Home</span></h1>
+  <p class="hero-sub">Twenty-plus world cuisines under one magnificent roof. Freshly crafted by specialist chefs — from street-side sizzle to fine-dining finesse.</p>
+  <div class="hero-actions">
+    <a href="#menu" class="btn-gold">Explore the Menu</a>
+    <a href="#cuisines" class="btn-outline">All Cuisines ↓</a>
+  </div>
+  <div class="hero-stats">
+    <div><span class="stat-num">20+</span><div class="stat-lbl">World Cuisines</div></div>
+    <div><span class="stat-num">180+</span><div class="stat-lbl">Daily Dishes</div></div>
+    <div><span class="stat-num">4.8★</span><div class="stat-lbl">Avg Rating</div></div>
+    <div><span class="stat-num">3 Yrs</span><div class="stat-lbl">Of Excellence</div></div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <div class="marquee-item">🍛 Authentic Indian<div class="mdot"></div></div>
+    <div class="marquee-item">🍕 Wood-fired Italian<div class="mdot"></div></div>
+    <div class="marquee-item">🥟 Handcrafted Chinese<div class="mdot"></div></div>
+    <div class="marquee-item">🥙 Slow-cooked Arabic<div class="mdot"></div></div>
+    <div class="marquee-item">🌮 Street-style Mexican<div class="mdot"></div></div>
+    <div class="marquee-item">🍣 Omakase Japanese<div class="mdot"></div></div>
+    <div class="marquee-item">🍜 Continental Classics<div class="mdot"></div></div>
+    <div class="marquee-item">🍛 Authentic Indian<div class="mdot"></div></div>
+    <div class="marquee-item">🍕 Wood-fired Italian<div class="mdot"></div></div>
+    <div class="marquee-item">🥟 Handcrafted Chinese<div class="mdot"></div></div>
+    <div class="marquee-item">🥙 Slow-cooked Arabic<div class="mdot"></div></div>
+    <div class="marquee-item">🌮 Street-style Mexican<div class="mdot"></div></div>
+    <div class="marquee-item">🍣 Omakase Japanese<div class="mdot"></div></div>
+    <div class="marquee-item">🍜 Continental Classics<div class="mdot"></div></div>
+  </div>
+</div>
+
+<!-- CUISINES -->
+<section class="section-cuisines" id="cuisines">
+  <div class="reveal">
+    <div class="s-eyebrow">Our World of Flavour</div>
+    <h2 class="s-title">Six Cuisines.<br><em>Infinite Possibilities.</em></h2>
+  </div>
+  <div class="cuisines-grid">
+    <div class="cuisine-card reveal d1"><div class="c-bg bg-indian">🍛</div><div class="c-info"><div class="c-tag">Most Popular</div><div class="c-name">Indian</div><div class="c-count">45 dishes · ₹80–₹320</div></div></div>
+    <div class="cuisine-card reveal d2"><div class="c-bg bg-italian">🍕</div><div class="c-info"><div class="c-name">Italian</div><div class="c-count">28 dishes · ₹120–₹450</div></div></div>
+    <div class="cuisine-card reveal d3"><div class="c-bg bg-chinese">🥟</div><div class="c-info"><div class="c-tag">Fan Favourite</div><div class="c-name">Chinese</div><div class="c-count">36 dishes · ₹90–₹280</div></div></div>
+    <div class="cuisine-card reveal d4"><div class="c-bg bg-arabic">🥙</div><div class="c-info"><div class="c-name">Arabic</div><div class="c-count">22 dishes · ₹100–₹380</div></div></div>
+    <div class="cuisine-card reveal d5"><div class="c-bg bg-mexican">🌮</div><div class="c-info"><div class="c-tag">New</div><div class="c-name">Mexican</div><div class="c-count">18 dishes · ₹110–₹350</div></div></div>
+    <div class="cuisine-card reveal d5"><div class="c-bg bg-japanese">🍣</div><div class="c-info"><div class="c-name">Japanese</div><div class="c-count">24 dishes · ₹150–₹550</div></div></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="section-menu" id="menu">
+  <div class="reveal">
+    <div class="s-eyebrow">Our Menu</div>
+    <h2 class="s-title">Most Loved <em>Dishes</em></h2>
+  </div>
+  <div class="filter-bar reveal">
+    <button class="f-btn active">All Dishes</button>
+    <button class="f-btn">Vegetarian</button>
+    <button class="f-btn">Non-Veg</button>
+    <button class="f-btn">Vegan</button>
+    <button class="f-btn">Combo Deals</button>
+    <button class="f-btn">Chef's Special</button>
+  </div>
+  <div class="menu-grid">
+    <div class="dish-card reveal d1"><div class="dish-img" style="background:linear-gradient(135deg,#1A0800,#7A2510,#C8521A)">🍛<div class="d-badge bg-gold">⭐ Best Seller</div></div><div class="dish-body"><div class="dish-name">Hyderabadi Dum Biryani</div><div class="dish-origin">🇮🇳 Indian · Non-Veg · Spicy</div><div class="dish-foot"><div class="dish-price">₹249</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d2"><div class="dish-img" style="background:linear-gradient(135deg,#081408,#1A4A1A,#3A7A3A)">🍕<div class="d-badge bg-ember">🔥 Trending</div></div><div class="dish-body"><div class="dish-name">Truffle Margherita Pizza</div><div class="dish-origin">🇮🇹 Italian · Veg · Mild</div><div class="dish-foot"><div class="dish-price">₹349</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d3"><div class="dish-img" style="background:linear-gradient(135deg,#1A0000,#7A0A0A,#C42020)">🥟</div><div class="dish-body"><div class="dish-name">Prawn Har Gow Dimsum</div><div class="dish-origin">🇨🇳 Chinese · Non-Veg · Mild</div><div class="dish-foot"><div class="dish-price">₹199</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d4"><div class="dish-img" style="background:linear-gradient(135deg,#0A0A18,#1A2A5A,#2A4A9A)">🥙<div class="d-badge bg-sage">🌱 Vegan</div></div><div class="dish-body"><div class="dish-name">Falafel Shawarma Wrap</div><div class="dish-origin">🇸🇦 Arabic · Vegan · Mild</div><div class="dish-foot"><div class="dish-price">₹179</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d1"><div class="dish-img" style="background:linear-gradient(135deg,#180800,#6A2008,#C04010)">🌮</div><div class="dish-body"><div class="dish-name">Loaded Chicken Tacos</div><div class="dish-origin">🇲🇽 Mexican · Non-Veg · Medium</div><div class="dish-foot"><div class="dish-price">₹219</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d2"><div class="dish-img" style="background:linear-gradient(135deg,#0A0014,#2A0840,#6A1880)">🍣<div class="d-badge bg-gold">✦ Premium</div></div><div class="dish-body"><div class="dish-name">Dragon Roll Sushi</div><div class="dish-origin">🇯🇵 Japanese · Non-Veg · Mild</div><div class="dish-foot"><div class="dish-price">₹399</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d3"><div class="dish-img" style="background:linear-gradient(135deg,#1A0800,#5A2A08,#8A4A18)">🍜<div class="d-badge bg-gold">⭐ Best Seller</div></div><div class="dish-body"><div class="dish-name">Paneer Butter Masala</div><div class="dish-origin">🇮🇳 Indian · Veg · Medium</div><div class="dish-foot"><div class="dish-price">₹189</div><button class="add-dish">+</button></div></div></div>
+    <div class="dish-card reveal d4"><div class="dish-img" style="background:linear-gradient(135deg,#0A1A0A,#1A4A2A,#2A7A4A)">🥗<div class="d-badge bg-sage">🌱 Healthy</div></div><div class="dish-body"><div class="dish-name">Caesar Salad Bowl</div><div class="dish-origin">🌍 Continental · Veg · Fresh</div><div class="dish-foot"><div class="dish-price">₹159</div><button class="add-dish">+</button></div></div></div>
+  </div>
+  <div style="text-align:center;margin-top:3.5rem;" class="reveal">
+    <a href="#" class="btn-gold" style="display:inline-block">Browse Full Menu — 180+ Dishes</a>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section-why" id="why">
+  <div class="reveal">
+    <div class="s-eyebrow">Why FlavourHub</div>
+    <h2 class="s-title">More Than Just a<br><em>Food Court</em></h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-visual reveal-l">
+      <div class="wr3"></div><div class="wr2"></div>
+      <div class="wcr">🍽️</div>
+      <div style="position:absolute;top:50%;left:50%;width:160px;height:160px;margin:-160px 0 0 -160px;animation:sspin 12s linear infinite">
+        <div class="orbit-item" style="position:absolute;top:0;left:50%;transform:translate(-50%,-50%)">🌿</div>
+      </div>
+      <div style="position:absolute;top:50%;left:50%;width:160px;height:160px;margin:-160px 0 0 -160px;animation:sspin 12s linear infinite;animation-delay:-4s">
+        <div class="orbit-item" style="position:absolute;top:0;left:50%;transform:translate(-50%,-50%)">⚡</div>
+      </div>
+      <div style="position:absolute;top:50%;left:50%;width:160px;height:160px;margin:-160px 0 0 -160px;animation:sspin 12s linear infinite;animation-delay:-8s">
+        <div class="orbit-item" style="position:absolute;top:0;left:50%;transform:translate(-50%,-50%)">👨‍🍳</div>
+      </div>
+    </div>
+    <div class="why-features">
+      <div class="why-feat reveal-r d1"><div class="feat-icon">🌿</div><div><div class="feat-title">Farm-Fresh Ingredients Daily</div><div class="feat-desc">Every ingredient sourced fresh each morning from certified local farms. Zero frozen shortcuts — ever.</div></div></div>
+      <div class="why-feat reveal-r d2"><div class="feat-icon">⚡</div><div><div class="feat-title">Ready in Under 10 Minutes</div><div class="feat-desc">Our precision kitchen workflow delivers your meal piping hot — blazing fast, every time.</div></div></div>
+      <div class="why-feat reveal-r d3"><div class="feat-icon">👨‍🍳</div><div><div class="feat-title">Cuisine Specialist Chefs</div><div class="feat-desc">Each station is led by a chef who cooks only that cuisine. Deep mastery, not generalist mediocrity.</div></div></div>
+      <div class="why-feat reveal-r d4"><div class="feat-icon">📱</div><div><div class="feat-title">QR Table Ordering</div><div class="feat-desc">Scan, order, track — no queues, no hassle. Live kitchen updates to your phone.</div></div></div>
+      <div class="why-feat reveal-r d5"><div class="feat-icon">🎁</div><div><div class="feat-title">FlavourPoints Rewards</div><div class="feat-desc">Every rupee earns points. Redeem for free dishes, upgrades, and chef's table experiences.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section-reviews" id="reviews">
+  <div class="reveal" style="text-align:center">
+    <div class="s-eyebrow" style="justify-content:center">Guest Voices</div>
+    <h2 class="s-title">What Our <em>Guests</em> Say</h2>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card reveal d1"><div class="rev-stars">★★★★★</div><p class="rev-text">"Honestly the finest food court experience in Coimbatore. The biryani is world-class and the ambience feels like a proper restaurant."</p><div class="rev-author"><div class="rev-avatar av1">P</div><div><div class="rev-name">Priya Lakshmi</div><div class="rev-role">Food Blogger · @priyaeats</div></div></div></div>
+    <div class="review-card reveal d2"><div class="rev-stars">★★★★★</div><p class="rev-text">"Brought 15 colleagues — all different dietary preferences. Every single person found multiple things they loved. Genuinely remarkable."</p><div class="rev-author"><div class="rev-avatar av2">R</div><div><div class="rev-name">Rahul Mehta</div><div class="rev-role">Marketing Director · TechCorp</div></div></div></div>
+    <div class="review-card reveal d3"><div class="rev-stars">★★★★☆</div><p class="rev-text">"The QR ordering is genius — food arrives fresh and fast every time. The Japanese section is as authentic as anything I've had in Chennai."</p><div class="rev-author"><div class="rev-avatar av3">A</div><div><div class="rev-name">Ananya Krishnan</div><div class="rev-role">Regular since 2022</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section-cta" id="contact">
+  <div class="cta-bg"></div>
+  <div style="position:relative;z-index:2;" class="cta">
+    <div class="cta-label reveal">Limited Time Offer</div>
+    <h2 class="reveal">First Visit?<br>Your <em>Second Meal</em> is Free.</h2>
+    <p class="reveal">Join FlavourHub Rewards and earn a complimentary main course on your second visit. No conditions. Just great food.</p>
+    <div class="cta-btns reveal">
+      <a href="#" class="btn-gold">Join Rewards Programme</a>
+      <a href="#" class="btn-outline">Reserve a Table</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="f-brand">
+      <div class="logo">Flavour<span>Hub</span></div>
+      <p>Coimbatore's premier multi-cuisine food court. Twenty-plus world cuisines, crafted fresh daily by specialist chefs who live and breathe their craft.</p>
+    </div>
+    <div class="f-col"><h4>Explore</h4><ul><li><a href="#">All Cuisines</a></li><li><a href="#">Today's Menu</a></li><li><a href="#">Chef's Specials</a></li><li><a href="#">Combo Deals</a></li></ul></div>
+    <div class="f-col"><h4>Visit</h4><ul><li><a href="#">Location & Hours</a></li><li><a href="#">Table Reservations</a></li><li><a href="#">Private Events</a></li><li><a href="#">Catering Services</a></li></ul></div>
+    <div class="f-col"><h4>Contact</h4><ul><li><a href="#">hello@flavourhub.in</a></li><li><a href="#">+91 98765 43210</a></li><li><a href="#">RS Puram, Coimbatore</a></li><li><a href="#">Open 10am – 11pm</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 FlavourHub Food Court. All rights reserved.</p>
+    <div class="socials">
+      <a href="#" class="soc">FB</a>
+      <a href="#" class="soc">IG</a>
+      <a href="#" class="soc">TW</a>
+      <a href="#" class="soc">YT</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx-6+'px';cursor.style.top=my-6+'px';
+});
+(function loop(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx-20+'px';ring.style.top=ry-20+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.cuisine-card,.dish-card,.why-feat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2.5)';ring.style.transform='scale(1.5)';ring.style.borderColor='rgba(200,146,42,0.8)';});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='scale(1)';ring.style.transform='scale(1)';ring.style.borderColor='rgba(200,146,42,0.5)';});
+});
+
+// PARTICLE CANVAS
+const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+const particles=[];
+class P{
+  constructor(){this.reset();}
+  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;this.r=Math.random()*1.5+.5;this.a=Math.random()*.35+.08;this.col=Math.random()>.7?'200,146,42':'247,240,230';}
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=W;if(this.x>W)this.x=0;if(this.y<0)this.y=H;if(this.y>H)this.y=0;}
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.col},${this.a})`;ctx.fill();}
+}
+for(let i=0;i<120;i++)particles.push(new P());
+(function anim(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw();});
+  for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+    const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(200,146,42,${.06*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();}
+  }
+  requestAnimationFrame(anim);
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',scrollY>60));
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.12});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>obs.observe(el));
+
+// FILTER TABS
+document.querySelectorAll('.f-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.f-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');}));
+
+// ADD DISH
+document.querySelectorAll('.add-dish').forEach(b=>b.addEventListener('click',function(){
+  this.textContent='✓';this.style.background=`var(--sage)`;this.style.borderColor=`var(--sage)`;this.style.color='white';
+  setTimeout(()=>{this.textContent='+';this.style.background='';this.style.borderColor='';this.style.color='';},1800);
+}));
+
+// PARALLAX ORBS
+window.addEventListener('scroll',()=>{
+  const sy=scrollY;
+  document.querySelector('.orb1').style.transform=`translate(${sy*.02}px,${-sy*.08}px)`;
+  document.querySelector('.orb2').style.transform=`translate(${-sy*.03}px,${sy*.05}px)`;
+});
+</script>
+</body>
+</html>
